@@ -5,7 +5,8 @@
 import time
 import threading
 from collections import defaultdict
-from fastapi import Request, HTTPException, status
+from fastapi import Request
+from fastapi.responses import JSONResponse
 from loguru import logger
 
 
@@ -72,9 +73,9 @@ async def rate_limit_middleware(request: Request, call_next):
 
     if not limiter.is_allowed(client_key):
         logger.warning(f"限流触发: {client_ip} - {request.url.path}")
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="请求过于频繁，请稍后重试",
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "请求过于频繁，请稍后重试"},
         )
 
     response = await call_next(request)

@@ -71,10 +71,11 @@ class TestJWTToken:
         assert payload is None
 
     def test_tampered_token(self):
-        """❌ 异常：被篡改的令牌"""
+        """❌ 异常：被篡改的令牌（修改 payload 部分）"""
         token = create_access_token({"sub": "1"})
-        # 修改最后一字符
-        tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+        # 在中间修改多个字符确保签名验证失败
+        parts = token.split(".")
+        tampered = parts[0] + "." + parts[1] + "x" + "." + parts[2]
         payload = decode_access_token(tampered)
         assert payload is None
 

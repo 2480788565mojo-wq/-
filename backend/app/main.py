@@ -85,9 +85,15 @@ def health_check():
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc):
-    """全局异常处理 — 仅处理非 HTTP 异常"""
+    """全局异常处理 — 正确处理 HTTPException，日志记录其他异常"""
     if isinstance(exc, HTTPException):
-        raise exc  # 让 FastAPI 正常处理 HTTP 异常
+        # 直接返回 HTTPException 对应的响应，不 re-raise
+        # re-raise 会导致 Starlette ServerErrorMiddleware 崩溃并返回 500
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail},
+            headers=getattr(exc, "headers", None),
+        )
     logger.error(f"未捕获的异常: {exc}", exc_info=True)
     return JSONResponse(
         status_code=500,
