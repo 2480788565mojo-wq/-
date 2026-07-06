@@ -1,6 +1,6 @@
 """FastAPI 应用主入口"""
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.core.config import settings
@@ -34,6 +34,8 @@ async def lifespan(app: FastAPI):
     logger.info("✅ 数据库初始化完成")
     logger.info(f"✅ LLM 模型: {settings.LLM_MODEL}")
     logger.info(f"✅ Embedding 模型: {settings.EMBEDDING_MODEL}")
+    if "change-in-production" in settings.SECRET_KEY:
+        logger.warning("⚠️ 使用默认 SECRET_KEY，生产环境请务必修改！")
     yield
     logger.info("👋 应用关闭")
 
@@ -83,8 +85,10 @@ def health_check():
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc):
-    """全局异常处理"""
-    logger.error(f"未捕获的异常: {exc}")
+    """全局异常处理 — 仅处理非 HTTP 异常"""
+    if isinstance(exc, HTTPException):
+        raise exc  # 让 FastAPI 正常处理 HTTP 异常
+    logger.error(f"未捕获的异常: {exc}", exc_info=True)
     return JSONResponse(
         status_code=500,
         content={"detail": "服务器内部错误，请稍后重试"},

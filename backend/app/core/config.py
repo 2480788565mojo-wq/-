@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "RAG知识库问答系统"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
-    SECRET_KEY: str = "your-secret-key-change-in-production-please"
+    SECRET_KEY: str = "dev-secret-change-in-production-please"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 hours
 

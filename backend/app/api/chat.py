@@ -1,5 +1,6 @@
 """对话问答 API 路由"""
 import json
+import asyncio
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -106,10 +107,16 @@ async def send_message_stream(
     history = ConversationService.get_conversation_history(db, conversation.id, current_user)
     history_for_rag = history[:-1] if history else []
 
-    # 4. 流式生成
+    # 4. 流式生成（独立 DB 会话，避免跨异步任务问题）
+    conv_id = conversation.id
+    user_id = current_user.id
+
     async def generate():
         full_answer = ""
         all_citations = []
+        # 创建独立 DB 会话用于 generator 内部
+        from app.database import SessionLocal
+        gen_db = SessionLocal()
         try:
             async for chunk in rag_qa_stream(req.question, history_for_rag):
                 if chunk["type"] == "citations":
@@ -119,15 +126,26 @@ async def send_message_stream(
                     full_answer += chunk["data"]
                     yield f"data: {json.dumps({'type': 'token', 'data': chunk['data']}, ensure_ascii=False)}\n\n"
                 elif chunk["type"] == "done":
-                    # 保存助手消息
-                    ConversationService.add_message(
-                        db, conversation.id, current_user, "assistant",
-                        full_answer, all_citations,
-                    )
-                    yield f"data: {json.dumps({'type': 'done', 'data': {'conversation_id': conversation.id}}, ensure_ascii=False)}\n\n"
+                    # 用独立会话保存助手消息
+                    try:
+                        from app.models.user import User as UserModel
+                        gen_user = gen_db.query(UserModel).filter(UserModel.id == user_id).first()
+                        if gen_user:
+                            ConversationService.add_message(
+                                gen_db, conv_id, gen_user, "assistant",
+                                full_answer, all_citations,
+                            )
+                    except Exception as save_err:
+                        logger.error(f"保存流式消息失败: {save_err}")
+                    yield f"data: {json.dumps({'type': 'done', 'data': {'conversation_id': conv_id}}, ensure_ascii=False)}\n\n"
+        except asyncio.CancelledError:
+            # 客户端断开连接，优雅取消
+            logger.info(f"SSE 流被取消 (conversation {conv_id})")
         except Exception as e:
             logger.error(f"流式问答失败: {e}")
             yield f"data: {json.dumps({'type': 'error', 'data': str(e)}, ensure_ascii=False)}\n\n"
+        finally:
+            gen_db.close()
 
     return StreamingResponse(
         generate(),

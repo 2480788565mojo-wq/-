@@ -114,6 +114,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useChatStore } from '../stores/chat'
 import { Plus, Delete, UserFilled, Promotion } from '@element-plus/icons-vue'
 import { marked } from 'marked'
+import DOMPurify from 'dompurify'
 import CitationCard from '../components/CitationCard.vue'
 
 const route = useRoute()
@@ -288,7 +289,12 @@ function handleSuggest(question) {
 
 function renderMarkdown(text) {
   if (!text) return ''
-  return marked(text, { breaks: true })
+  const raw = marked(text, { breaks: true })
+  return DOMPurify.sanitize(raw, {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'code', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      'ul', 'ol', 'li', 'a', 'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'hr', 'span'],
+    ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'target'],
+  })
 }
 
 function formatTime(iso) {

@@ -1,42 +1,46 @@
 """API 限流中间件 - 企业级安全防护
 
-防止 API 滥用，基于 IP + Token 的滑动窗口限流
+防止 API 滥用，基于 IP + Token 的滑动窗口限流（线程安全）
 """
 import time
+import threading
 from collections import defaultdict
 from fastapi import Request, HTTPException, status
 from loguru import logger
 
 
 class RateLimiter:
-    """简易滑动窗口限流器"""
+    """线程安全的滑动窗口限流器"""
 
     def __init__(self, max_requests: int = 30, window_seconds: int = 60):
         self.max_requests = max_requests
         self.window_seconds = window_seconds
         self._requests: dict = defaultdict(list)
+        self._lock = threading.Lock()
 
     def is_allowed(self, key: str) -> bool:
-        """检查请求是否允许"""
+        """检查请求是否允许（线程安全）"""
         now = time.time()
         window_start = now - self.window_seconds
 
-        # 清理过期记录
-        self._requests[key] = [t for t in self._requests[key] if t > window_start]
+        with self._lock:
+            # 清理过期记录
+            self._requests[key] = [t for t in self._requests[key] if t > window_start]
 
-        # 检查是否超限
-        if len(self._requests[key]) >= self.max_requests:
-            return False
+            # 检查是否超限
+            if len(self._requests[key]) >= self.max_requests:
+                return False
 
-        self._requests[key].append(now)
-        return True
+            self._requests[key].append(now)
+            return True
 
     def remaining(self, key: str) -> int:
         """剩余可用请求数"""
         now = time.time()
         window_start = now - self.window_seconds
-        self._requests[key] = [t for t in self._requests[key] if t > window_start]
-        return max(0, self.max_requests - len(self._requests[key]))
+        with self._lock:
+            self._requests[key] = [t for t in self._requests[key] if t > window_start]
+            return max(0, self.max_requests - len(self._requests[key]))
 
 
 # 创建限流器实例
