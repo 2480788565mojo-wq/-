@@ -1,0 +1,48 @@
+# FastAPI & Server
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.19
+aiofiles==24.1.0
+
+# Database
+sqlalchemy==2.0.36
+alembic==1.14.0
+aiosqlite==0.20.0
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+
+# LangChain & RAG
+langchain==0.3.13
+langchain-text-splitters==0.3.5
+langchain-community==0.3.13
+langchain-chroma==0.2.1
+chromadb==0.5.23
+
+# Alibaba Cloud Bailian (DashScope)
+dashscope==1.20.11
+
+# Document Processing
+pdfplumber==0.11.4
+pypdf==5.1.0
+python-docx==1.1.2
+openpyxl==3.1.5
+markdown==3.7
+
+# Data Validation
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# Redis & Celery (Performance)
+redis==5.2.1
+celery[redis]==5.4.0
+
+# HTTP & SSE
+httpx==0.28.1
+sse-starlette==2.2.1
+
+# Utilities
+python-dotenv==1.0.1
+loguru==0.7.3

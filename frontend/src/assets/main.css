@@ -1,0 +1,182 @@
+/* === CSS 变量（浅色/深色模式共用）=== */
+:root {
+  --bg-main: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #f0f5ff;
+  --bg-sidebar: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  --text-primary: #303133;
+  --text-secondary: #606266;
+  --text-muted: #909399;
+  --border-color: #e8e8e8;
+  --border-light: #ebeef5;
+  --shadow: 0 2px 8px rgba(0,0,0,0.06);
+  --code-bg: #f0f0f0;
+  --code-color: #333;
+  --blockquote-border: #409EFF;
+  --blockquote-color: #666;
+}
+
+/* === 深色模式 === */
+html.dark {
+  --bg-main: #141414;
+  --bg-card: #1d1d1d;
+  --bg-input: #262626;
+  --bg-hover: #2a2a2a;
+  --bg-sidebar: linear-gradient(180deg, #0a0a0f 0%, #101018 100%);
+  --text-primary: #e0e0e0;
+  --text-secondary: #b0b0b0;
+  --text-muted: #808080;
+  --border-color: #333;
+  --border-light: #2a2a2a;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --code-bg: #2a2a2a;
+  --code-color: #e0e0e0;
+  --blockquote-border: #409EFF;
+  --blockquote-color: #b0b0b0;
+}
+
+/* === 全局样式 === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+#app {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* === Element Plus 深色模式增强 === */
+html.dark .el-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+html.dark .el-table {
+  --el-table-bg-color: var(--bg-card);
+  --el-table-tr-bg-color: var(--bg-card);
+  --el-table-header-bg-color: #262626;
+  --el-table-border-color: var(--border-color);
+  --el-table-text-color: var(--text-primary);
+  --el-table-header-text-color: var(--text-secondary);
+}
+html.dark .el-dialog {
+  --el-dialog-bg-color: var(--bg-card);
+}
+html.dark .el-input__wrapper {
+  background-color: var(--bg-input);
+}
+html.dark .el-textarea__inner {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+}
+html.dark .el-pagination {
+  --el-pagination-bg-color: transparent;
+}
+html.dark .el-statistic__head {
+  color: var(--text-muted);
+}
+html.dark .el-statistic__number {
+  color: var(--text-primary);
+}
+html.dark .el-descriptions {
+  --el-descriptions-item-bordered-label-background: #262626;
+}
+html.dark .el-empty__description {
+  color: var(--text-muted);
+}
+
+/* === 滚动条美化 === */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #555;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+
+/* === Markdown 渲染样式 === */
+.markdown-body {
+  line-height: 1.8;
+  word-break: break-word;
+}
+.markdown-body p {
+  margin-bottom: 0.5em;
+}
+.markdown-body code {
+  background: var(--code-bg);
+  color: var(--code-color);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+.markdown-body pre {
+  background: #282c34;
+  color: #abb2bf;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  color: #abb2bf;
+}
+.markdown-body ul, .markdown-body ol {
+  padding-left: 1.5em;
+  margin-bottom: 0.5em;
+}
+.markdown-body blockquote {
+  border-left: 4px solid var(--blockquote-border);
+  padding-left: 16px;
+  color: var(--blockquote-color);
+  margin: 8px 0;
+}
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  text-align: left;
+}
+.markdown-body th {
+  background: var(--bg-hover);
+  font-weight: 600;
+}
+.markdown-body img {
+  max-width: 100%;
+  border-radius: 4px;
+}
+.markdown-body a {
+  color: #409EFF;
+  text-decoration: none;
+}
+.markdown-body a:hover {
+  text-decoration: underline;
+}
