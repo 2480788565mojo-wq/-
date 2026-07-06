@@ -62,6 +62,12 @@ def search_similar(
 ):
     """相似度检索
 
+    ChromaDB 返回 L2 距离值（越小越相似），这里自动归一化为 [0,1] 相似度。
+    公式: similarity = 1/(1+distance)
+      - distance=0 → similarity=1.0（完全相同）
+      - distance=1 → similarity=0.5
+      - distance=2 → similarity=0.33
+
     Args:
         query: 查询文本
         top_k: 返回数量
@@ -79,12 +85,13 @@ def search_similar(
         query, k=top_k, filter=filter_dict
     )
 
-    # 过滤低于阈值的结果
+    # 归一化 L2 距离 → [0,1] 相似度，过滤低相似度结果
     filtered = []
-    for doc, score in results:
-        if score >= settings.SIMILARITY_THRESHOLD:
-            doc.metadata["score"] = round(float(score), 4)
-            filtered.append((doc, score))
+    for doc, distance in results:
+        similarity = 1.0 / (1.0 + distance)
+        doc.metadata["score"] = round(float(similarity), 4)
+        if similarity >= settings.SIMILARITY_THRESHOLD:
+            filtered.append((doc, similarity))
 
     if return_with_scores:
         return filtered
